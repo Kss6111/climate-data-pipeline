@@ -271,6 +271,12 @@ The DAG was verified locally with all tasks succeeding.
 
 ## Streamlit Dashboard
 
+Live dashboard:
+
+```text
+Add the Streamlit Cloud URL after deployment.
+```
+
 Run:
 
 ```powershell
@@ -293,21 +299,25 @@ Snowflake reads are cached with `st.cache_data(ttl=3600)`.
 
 ## Screenshots
 
-Create this folder and add screenshots:
+Dashboard overview:
 
-```text
-docs/screenshots/
-```
+![Dashboard overview](docs/screenshots/dashboard-overview.png)
 
-Recommended screenshot filenames:
+Data quality:
 
-```text
-docs/screenshots/dashboard-overview.png
-docs/screenshots/dashboard-data-quality.png
-docs/screenshots/dashboard-model-features.png
-docs/screenshots/dashboard-source-comparison.png
-docs/screenshots/airflow-dag-graph.png
-```
+![Data quality](docs/screenshots/dashboard-data-quality.png)
+
+Source comparison:
+
+![Source comparison](docs/screenshots/dashboard-source-comparison.png)
+
+Model features:
+
+![Model features](docs/screenshots/dashboard-model-features.png)
+
+Airflow DAG:
+
+![Airflow DAG](docs/screenshots/airflow-dag-graph.png)
 
 ## Architecture Decisions
 

@@ -19,17 +19,38 @@ st.set_page_config(
 )
 
 
+def _setting(name: str, default: str | None = None) -> str | None:
+    try:
+        if name in st.secrets:
+            return str(st.secrets[name])
+    except Exception:
+        pass
+    return os.getenv(name, default)
+
+
 def _snowflake_connection():
+    required_settings = [
+        "SNOWFLAKE_ACCOUNT",
+        "SNOWFLAKE_USER",
+        "SNOWFLAKE_PASSWORD",
+        "SNOWFLAKE_WAREHOUSE",
+    ]
+    missing = [name for name in required_settings if not _setting(name)]
+    if missing:
+        st.error(f"Missing required Snowflake settings: {', '.join(missing)}")
+        st.stop()
+
     args = {
-        "account": os.environ["SNOWFLAKE_ACCOUNT"],
-        "user": os.environ["SNOWFLAKE_USER"],
-        "password": os.environ["SNOWFLAKE_PASSWORD"],
-        "warehouse": os.environ["SNOWFLAKE_WAREHOUSE"],
-        "database": os.getenv("SNOWFLAKE_DATABASE", "CLIMATE_DB"),
+        "account": _setting("SNOWFLAKE_ACCOUNT"),
+        "user": _setting("SNOWFLAKE_USER"),
+        "password": _setting("SNOWFLAKE_PASSWORD"),
+        "warehouse": _setting("SNOWFLAKE_WAREHOUSE"),
+        "database": _setting("SNOWFLAKE_DATABASE", "CLIMATE_DB"),
         "schema": "MARTS",
     }
-    if os.getenv("SNOWFLAKE_ROLE"):
-        args["role"] = os.environ["SNOWFLAKE_ROLE"]
+    role = _setting("SNOWFLAKE_ROLE")
+    if role:
+        args["role"] = role
     return snowflake.connector.connect(**args)
 
 
