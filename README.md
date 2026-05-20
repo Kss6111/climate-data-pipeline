@@ -274,7 +274,7 @@ The DAG was verified locally with all tasks succeeding.
 Live dashboard:
 
 ```text
-Add the Streamlit Cloud URL after deployment.
+https://climate-data-pipeline-e26xtsp8ekpcefqjmkhpry.streamlit.app/
 ```
 
 Run:
