@@ -1,0 +1,13 @@
+{
+  "expectation_suite_name": "open_meteo_suite",
+  "data_source": "open_meteo",
+  "raw_format": "json",
+  "expectations": [
+    {"expectation_type": "expect_columns_to_exist", "columns": ["date", "temperature_2m_max", "temperature_2m_min", "precipitation_sum"]},
+    {"expectation_type": "expect_column_values_to_not_be_null", "column": "date"},
+    {"expectation_type": "expect_column_values_to_be_between", "column": "temperature_2m_max", "min_value": -20, "max_value": 60},
+    {"expectation_type": "expect_column_values_to_be_between", "column": "temperature_2m_min", "min_value": -20, "max_value": 60},
+    {"expectation_type": "expect_column_values_to_be_between", "column": "precipitation_sum", "min_value": 0},
+    {"expectation_type": "expect_table_row_count_to_be_between", "min_value": 1}
+  ]
+}

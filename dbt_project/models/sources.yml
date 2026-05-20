@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: raw
+    database: "{{ env_var('SNOWFLAKE_DATABASE', 'CLIMATE_DB') }}"
+    schema: RAW
+    description: Raw weather records loaded by Python ingestion jobs.
+    tables:
+      - name: RAW_OPEN_METEO
+        description: Open-Meteo daily forecast and historical climate fields for California Central Valley, saved locally as JSON before load.
+      - name: RAW_NASA_POWER
+        description: NASA POWER daily agricultural climate fields for California Central Valley, saved locally as CSV before load.
+      - name: RAW_NOAA
+        description: NOAA GHCND daily station observations from Fresno Yosemite International Airport, saved locally as Parquet before load.

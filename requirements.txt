@@ -1,0 +1,12 @@
+requests
+pandas
+snowflake-connector-python[pandas]
+dbt-snowflake
+great-expectations
+apache-airflow
+streamlit
+plotly
+python-dotenv
+retry
+loguru
+pyarrow

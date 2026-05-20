@@ -1,0 +1,150 @@
+version: 2
+
+models:
+  - name: stg_open_meteo
+    description: Cleaned Open-Meteo daily weather fields with standardized names and one latest row per date.
+    columns:
+      - name: date
+        description: Observation date in California local time.
+        tests: [not_null]
+      - name: temperature_max_c
+        description: Daily maximum 2m air temperature in degrees Celsius.
+        tests: [not_null]
+      - name: temperature_min_c
+        description: Daily minimum 2m air temperature in degrees Celsius.
+        tests: [not_null]
+      - name: precipitation_mm
+        description: Daily precipitation total in millimeters.
+      - name: source
+        description: Source system tag.
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['open_meteo']
+
+  - name: stg_nasa_power
+    description: Cleaned NASA POWER agricultural daily climate fields with standardized names.
+    columns:
+      - name: date
+        description: Observation date.
+        tests: [not_null]
+      - name: temperature_max_c
+        description: Daily maximum 2m air temperature in degrees Celsius.
+        tests: [not_null]
+      - name: temperature_min_c
+        description: Daily minimum 2m air temperature in degrees Celsius.
+        tests: [not_null]
+      - name: precipitation_mm
+        description: Corrected precipitation total in millimeters per day.
+      - name: source
+        description: Source system tag.
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['nasa_power']
+
+  - name: stg_noaa
+    description: Cleaned NOAA GHCND station observations from Fresno Yosemite International Airport.
+    columns:
+      - name: date
+        description: Observation date.
+        tests: [not_null]
+      - name: temperature_max_c
+        description: Daily maximum air temperature in degrees Celsius after NOAA unit conversion.
+        tests: [not_null]
+      - name: temperature_min_c
+        description: Daily minimum air temperature in degrees Celsius after NOAA unit conversion.
+        tests: [not_null]
+      - name: precipitation_mm
+        description: Daily precipitation in millimeters after NOAA unit conversion.
+      - name: source
+        description: Source system tag.
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['noaa']
+
+  - name: int_climate_unified
+    description: Reconciles Open-Meteo, NASA POWER, and NOAA records on their common date window, with averaged overlapping fields and disagreement flags.
+    columns:
+      - name: date
+        description: Unified observation date.
+      - name: source_completeness_score
+        description: Count of sources available for the date. This mart uses the common three-source date window, so the expected value is 3.
+      - name: temperature_max_disagreement_flag
+        description: True when source daily maximum temperatures differ by more than 2 degrees Celsius.
+      - name: temperature_min_disagreement_flag
+        description: True when source daily minimum temperatures differ by more than 2 degrees Celsius.
+
+  - name: mart_climate_daily
+    description: Analytics-ready climate mart for Central Valley agricultural weather intelligence.
+    columns:
+      - name: date
+        description: Daily observation date.
+        tests:
+          - not_null
+          - unique
+      - name: temperature_max_c
+        description: Unified daily maximum temperature in degrees Celsius.
+        tests: [not_null]
+      - name: temperature_min_c
+        description: Unified daily minimum temperature in degrees Celsius.
+        tests: [not_null]
+      - name: precipitation_mm
+        description: Unified daily precipitation in millimeters.
+      - name: rolling_7d_avg_temperature_c
+        description: Seven-day rolling average of daily mean temperature.
+      - name: rolling_7d_avg_precipitation_mm
+        description: Seven-day rolling average precipitation.
+      - name: days_since_last_extreme_event
+        description: Days since the most recent heat, cold, or precipitation extreme event.
+
+  - name: mart_climate_data_quality
+    description: Data quality and freshness summary for source climate datasets and the common three-source mart window.
+    columns:
+      - name: source_name
+        description: Source system represented by the profile row.
+        tests:
+          - not_null
+          - unique
+          - accepted_values:
+              arguments:
+                values: ['open_meteo', 'nasa_power', 'noaa']
+      - name: row_count
+        description: Number of staging rows available for the source.
+        tests: [not_null]
+      - name: common_window_start
+        description: First date included in the common three-source analysis window.
+        tests: [not_null]
+      - name: common_window_end
+        description: Last date included in the common three-source analysis window.
+        tests: [not_null]
+      - name: completeness_rate
+        description: Share of mart days with all three sources present.
+        tests: [not_null]
+      - name: unused_newer_days_beyond_common_window
+        description: Number of newer source days excluded from the common analysis window because another source has not caught up.
+
+  - name: mart_climate_features_daily
+    description: Model-ready daily climate features for agricultural risk and forecasting workflows.
+    columns:
+      - name: date
+        description: Feature date.
+        tests:
+          - not_null
+          - unique
+      - name: temperature_mean_c
+        description: Daily mean temperature computed from unified max and min temperature.
+        tests: [not_null]
+      - name: precipitation_mm
+        description: Unified daily precipitation in millimeters.
+        tests: [not_null]
+      - name: growing_degree_days_base_10c
+        description: Growing degree days using a 10 degree Celsius base.
+        tests: [not_null]
+      - name: dry_spell_length_days
+        description: Consecutive dry-day count ending on this date.
+        tests: [not_null]
+      - name: wet_spell_length_days
+        description: Consecutive wet-day count ending on this date.
+        tests: [not_null]

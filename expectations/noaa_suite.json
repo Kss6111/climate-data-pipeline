@@ -1,0 +1,13 @@
+{
+  "expectation_suite_name": "noaa_suite",
+  "data_source": "noaa",
+  "raw_format": "parquet",
+  "expectations": [
+    {"expectation_type": "expect_columns_to_exist", "columns": ["date", "temperature_max", "temperature_min", "precipitation"]},
+    {"expectation_type": "expect_column_values_to_not_be_null", "column": "date"},
+    {"expectation_type": "expect_column_values_to_be_between", "column": "temperature_max", "min_value": -20, "max_value": 60},
+    {"expectation_type": "expect_column_values_to_be_between", "column": "temperature_min", "min_value": -20, "max_value": 60},
+    {"expectation_type": "expect_column_values_to_be_between", "column": "precipitation", "min_value": 0},
+    {"expectation_type": "expect_table_row_count_to_be_between", "min_value": 1}
+  ]
+}
